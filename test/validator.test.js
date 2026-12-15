@@ -5,18 +5,18 @@
  * covers dispatching and the country-code error path.
  */
 
-const test = require('ava');
+const test = require('node:test');
+const assert = require('node:assert/strict');
 const Validator = require('../src/index');
 
 const validator = new Validator();
 
 
-test('isValid: throws for invalid country code', t => {
-    const error = t.throws(() => validator.isValid('860101-3496', 'XX'));
-    t.is(
-        error.message,
-        'Invalid country code. Valid country codes are: SE, NO, DK, FI'
-    );
+test('isValid: throws for invalid country code', () => {
+    assert.throws(() => validator.isValid('860101-3496', 'XX'), {
+        message:
+            'Invalid country code. Valid country codes are: SE, NO, DK, FI'
+    });
 });
 
 
@@ -26,11 +26,11 @@ test('isValid: throws for invalid country code', t => {
     { code: 'DK', valid: '0105949021',   invalid: '5050509030' },
     { code: 'FI', valid: '010594Y9021',  invalid: '290200-101P' },
 ].forEach(({ code, valid, invalid }) => {
-    test(`isValid: dispatches to ${code} validator (valid input)`, t => {
-        t.true(validator.isValid(valid, code));
+    test(`isValid: dispatches to ${code} validator (valid input)`, () => {
+        assert.equal(validator.isValid(valid, code), true);
     });
 
-    test(`isValid: dispatches to ${code} validator (invalid input)`, t => {
-        t.false(validator.isValid(invalid, code));
+    test(`isValid: dispatches to ${code} validator (invalid input)`, () => {
+        assert.equal(validator.isValid(invalid, code), false);
     });
 });
