@@ -1,11 +1,12 @@
-const test = require('ava');
+const test = require('node:test');
+const assert = require('node:assert/strict');
 const {isValidDate} = require('../src/general')
 
 
 const validDateTest = (format, validDates) => {
     validDates.forEach(date => {
-        test(`isValidDate validates '${date}' in ${format} format`, t => {
-            t.true(isValidDate(date, format));
+        test(`isValidDate validates '${date}' in ${format} format`, () => {
+            assert.equal(isValidDate(date, format), true);
         });
     });
 
@@ -13,8 +14,8 @@ const validDateTest = (format, validDates) => {
 
 const invalidDateTest = (format, invalidDates) => {
     invalidDates.forEach(date => {
-        test(`isValidDate invalidates '${date}' in ${format} format`, t => {
-            t.false(isValidDate(date, format));
+        test(`isValidDate invalidates '${date}' in ${format} format`, () => {
+            assert.equal(isValidDate(date, format), false);
         });
     });
 }
@@ -142,6 +143,6 @@ invalidDateTest('YYDDMM', [
 ]);
 
 
-test('isValidDate: rejects whitespace-only string', t => {
-    t.false(isValidDate('      ', 'YYMMDD'));
+test('isValidDate: rejects whitespace-only string', () => {
+    assert.equal(isValidDate('      ', 'YYMMDD'), false);
 });

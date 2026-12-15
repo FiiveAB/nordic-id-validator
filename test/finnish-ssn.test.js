@@ -1,4 +1,5 @@
-const test = require('ava');
+const test = require('node:test');
+const assert = require('node:assert/strict');
 const Validator = require('../src/index');
 const { FI_VALID, FI_INVALID } = require('./fixtures');
 
@@ -6,21 +7,20 @@ const validator = new Validator();
 
 
 FI_VALID.forEach(number => {
-    test(`isValidFI: accepts '${number}'`, t => {
-        t.true(validator.isValidFI(number));
+    test(`isValidFI: accepts '${number}'`, () => {
+        assert.equal(validator.isValidFI(number), true);
     });
 });
 
 FI_INVALID.forEach(number => {
-    test(`isValidFI: rejects '${number}'`, t => {
-        t.false(validator.isValidFI(number));
+    test(`isValidFI: rejects '${number}'`, () => {
+        assert.equal(validator.isValidFI(number), false);
     });
 });
 
 
-test('isValidFI: throws TypeError for non-string non-number input', t => {
-    const error = t.throws(() => validator.isValidFI({}));
-    t.true(error instanceof TypeError);
+test('isValidFI: throws TypeError for non-string non-number input', () => {
+    assert.throws(() => validator.isValidFI({}), TypeError);
 });
 
 
@@ -29,6 +29,6 @@ test('isValidFI: throws TypeError for non-string non-number input', t => {
 // character is not in the spec.
 // ---------------------------------------------------------------------------
 
-test('isValidFI: rejects pipe character as century separator', t => {
-    t.false(validator.isValidFI('010594|9021'));
+test('isValidFI: rejects pipe character as century separator', () => {
+    assert.equal(validator.isValidFI('010594|9021'), false);
 });

@@ -1,4 +1,5 @@
-const test = require('ava');
+const test = require('node:test');
+const assert = require('node:assert/strict');
 const Validator = require('../src/index');
 const { DK_VALID, DK_INVALID } = require('./fixtures');
 
@@ -6,21 +7,20 @@ const validator = new Validator();
 
 
 DK_VALID.forEach(number => {
-    test(`isValidDK: accepts '${number}'`, t => {
-        t.true(validator.isValidDK(number));
+    test(`isValidDK: accepts '${number}'`, () => {
+        assert.equal(validator.isValidDK(number), true);
     });
 });
 
 DK_INVALID.forEach(number => {
-    test(`isValidDK: rejects '${number}'`, t => {
-        t.false(validator.isValidDK(number));
+    test(`isValidDK: rejects '${number}'`, () => {
+        assert.equal(validator.isValidDK(number), false);
     });
 });
 
 
-test('isValidDK: throws TypeError for non-string non-number input', t => {
-    const error = t.throws(() => validator.isValidDK({}));
-    t.true(error instanceof TypeError);
+test('isValidDK: throws TypeError for non-string non-number input', () => {
+    assert.throws(() => validator.isValidDK({}), TypeError);
 });
 
 
@@ -29,8 +29,8 @@ test('isValidDK: throws TypeError for non-string non-number input', t => {
 // (between birth date and serial).
 // ---------------------------------------------------------------------------
 
-test('isValidDK: rejects input with hyphens at unexpected positions', t => {
-    t.false(validator.isValidDK('03-0594-9031'));
+test('isValidDK: rejects input with hyphens at unexpected positions', () => {
+    assert.equal(validator.isValidDK('03-0594-9031'), false);
 });
 
 
@@ -40,8 +40,8 @@ test('isValidDK: rejects input with hyphens at unexpected positions', t => {
 // or (b) add an opt-in mode for legacy numbers.
 // ---------------------------------------------------------------------------
 
-test.skip('isValidDK: rejects valid date with invalid mod-11 checksum', t => {
-    t.false(validator.isValidDK('0105949020'));
+test.skip('isValidDK: rejects valid date with invalid mod-11 checksum', () => {
+    assert.equal(validator.isValidDK('0105949020'), false);
 });
 
 
@@ -51,6 +51,6 @@ test.skip('isValidDK: rejects valid date with invalid mod-11 checksum', t => {
 // expected length, this test will fail and force a deliberate decision.
 // ---------------------------------------------------------------------------
 
-test('isValidDK: numeric input that lost a leading zero is rejected', t => {
-    t.false(validator.isValidDK(105949021));
+test('isValidDK: numeric input that lost a leading zero is rejected', () => {
+    assert.equal(validator.isValidDK(105949021), false);
 });

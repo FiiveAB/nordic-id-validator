@@ -34,3 +34,8 @@ validator.isValidSE(null);
 
 // Suppress "declared but never read" warnings for the boolean assignments
 void [a, b, c, d, e, f];
+
+// Helper types are reachable through the class namespace
+const country: Validator.CountryCode = 'SE';
+const input: Validator.ValidatorInput = 8303239514;
+validator.isValid(input, country);
