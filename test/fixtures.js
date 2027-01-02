@@ -26,6 +26,11 @@ const SE_VALID = [
 ];
 
 const SE_INVALID = [
+    '860101--3496',    // repeated separator
+    '86010134-96',    // position 8 only applies to long dates
+    '198601-013496',  // position 6 only applies to short dates
+    '860101-0005',    // reserved birth number, correct Luhn digit
+    '198601010005',
     '830323-789',
     '19780332-3184',
     '83032-7893',
@@ -102,6 +107,9 @@ const DK_VALID = [
 ];
 
 const DK_INVALID = [
+    '010594abcd',
+    '030594--9031',
+    '030594-90 1',
     '5050509030',
     '010594902',
     '01059490211',
@@ -115,6 +123,8 @@ const DK_INVALID = [
 // ---------------------------------------------------------------------------
 
 const FI_VALID = [
+    '290200A101K', // 29 February 2000
+    '290200F101K',
     '010594Y9021', '020594X903P', '020594X902N', '030594W903B', '030694W9024',
     '040594V9030', '040594V902Y', '050594U903M', '050594U902L', '010516B903X',
     '010516B902W', '020516C903K', '020516C902J', '030516D9037', '030516D9026',
@@ -123,6 +133,8 @@ const FI_VALID = [
 ];
 
 const FI_INVALID = [
+    '290200-101K', // matching checksum but 1900 was not a leap year
+    '290200Y101K',
     '01011995+433X',
     '01015+433X',
     '010195+4433X',

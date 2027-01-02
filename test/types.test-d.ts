@@ -6,6 +6,18 @@
 import Validator = require('../index');
 
 const validator = new Validator();
+const options: Validator.NorwegianOptions = { profile: 'transition', kind: 'dnr', synthetic: true };
+const checked = validator.checkNO('41819077906', options);
+if (!checked.valid) {
+    const reason: 'format' | 'date' | 'firstCheckDigit' | 'secondCheckDigit' = checked.reason;
+    void reason;
+}
+// @ts-expect-error strict input preserves leading zeroes
+validator.checkNO(123);
+// @ts-expect-error no automatic cutover
+validator.checkNO('30108299939', { profile: 'auto' });
+// @ts-expect-error no implicit synthetic mode
+validator.checkNO('30908299902', { synthetic: 'yes' });
 
 // Methods return boolean
 const a: boolean = validator.isValid('860101-3496', 'SE');

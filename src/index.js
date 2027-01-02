@@ -5,39 +5,6 @@ const fiPersonalNumber = require("./finnish-ssn");
 
 
 /**
- * Strip an optional separator from a number string. Accepts the input only if
- * any separator characters appear at the documented position(s); otherwise
- * returns null to signal a malformed input.
- *
- * @param {string} input - Trimmed input.
- * @param {RegExp} separator - Pattern of allowed separator characters.
- * @param {number[]} allowedPositions - Indices (in the digits-only string)
- *        where a single separator may appear.
- * @returns {string|null} - Digits-only string, or null if malformed.
- */
-function stripSeparator(input, separator, allowedPositions) {
-    const digits = input.replace(separator, '');
-    if (digits === input) {
-        return digits;
-    }
-
-    // Reconstruct: where in `input` did separators appear, mapped to digit index?
-    let digitIndex = 0;
-    for (let i = 0; i < input.length; i++) {
-        const ch = input[i];
-        if (separator.test(ch)) {
-            if (!allowedPositions.includes(digitIndex)) {
-                return null;
-            }
-        } else {
-            digitIndex++;
-        }
-        separator.lastIndex = 0;
-    }
-    return digits;
-}
-
-/**
  * Class for validating Nordic personal identification numbers.
  * @class Validator
  */
@@ -63,27 +30,23 @@ class Validator {
     }
 
     isValidSE(input) {
-        const raw = coerceToString(input);
-        // SE: hyphen between birth date and serial. Position 6 (10-digit form)
-        // or position 8 (12-digit form).
-        const stripped = stripSeparator(raw.trim(), /-/g, [6, 8]);
-        if (stripped === null) return false;
-        return svPersonalNumber(stripped);
+        const raw = coerceToString(input).trim();
+        if (!/^(?:\d{2})?\d{6}-?\d{4}$/.test(raw)) return false;
+        return svPersonalNumber(raw.replace('-', ''));
     }
 
     isValidNO(input) {
-        const raw = coerceToString(input).trim();
-        // NO: no separators are documented. Reject any non-digits early.
-        if (!/^\d+$/.test(raw)) return false;
-        return noPersonalNumber(raw);
+        return noPersonalNumber(coerceToString(input).trim());
+    }
+
+    checkNO(input, options) {
+        return noPersonalNumber.checkNO(input, options);
     }
 
     isValidDK(input) {
-        const raw = coerceToString(input);
-        // DK: hyphen between birth date and serial at position 6.
-        const stripped = stripSeparator(raw.trim(), /-/g, [6]);
-        if (stripped === null) return false;
-        return dkPersonalNumber(stripped);
+        const raw = coerceToString(input).trim();
+        if (!/^\d{6}-?\d{4}$/.test(raw)) return false;
+        return dkPersonalNumber(raw.replace('-', ''));
     }
 
     isValidFI(input) {

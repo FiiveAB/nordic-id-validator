@@ -5,6 +5,15 @@ const { NO_VALID, NO_INVALID } = require('./fixtures');
 
 const validator = new Validator();
 
+test('existing subpath imports still return booleans', () => {
+    const validate = require('../src/norwegian-ssn');
+    const { testNorwegianDate } = require('../src/general');
+    assert.equal(validate('20036914712'), false);
+    assert.equal(validate('20036914700'), true);
+    assert.equal(testNorwegianDate('29020073150'), true);
+    assert.equal(testNorwegianDate('29020105729'), false);
+});
+
 
 NO_VALID.forEach(number => {
     test(`isValidNO: accepts '${number}'`, () => {
