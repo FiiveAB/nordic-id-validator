@@ -35,13 +35,9 @@ test('isValidDK: rejects input with hyphens at unexpected positions', () => {
 
 
 // ---------------------------------------------------------------------------
-// Mod-11 checksum: Denmark phased it out in 2007 and the package does not
-// validate it. Skipped until we decide whether to (a) document this clearly
-// or (b) add an opt-in mode for legacy numbers.
-// ---------------------------------------------------------------------------
-
-test.skip('isValidDK: rejects valid date with invalid mod-11 checksum', () => {
-    assert.equal(validator.isValidDK('0105949020'), false);
+// A valid CPR date and serial do not require a mod-11 checksum.
+test('isValidDK: accepts the documented format without enforcing mod-11', () => {
+    assert.equal(validator.isValidDK('0105949020'), true);
 });
 
 

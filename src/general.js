@@ -60,12 +60,16 @@ function isValidDate(dateString, format) {
         return false;
     }
 
-    const date = new Date(year, month, day);
-    return date.getFullYear() === year &&
-        date.getMonth() === month &&
-        date.getDate() === day;
+    return isCalendarDate(year, month + 1, day);
 }
 
+// Validate calendar components independently of local time zone transitions.
+function isCalendarDate(year, month, day) {
+    const date = new Date(Date.UTC(year, month - 1, day));
+    return date.getUTCFullYear() === year &&
+        date.getUTCMonth() === month - 1 &&
+        date.getUTCDate() === day;
+}
 
 function testSwedishDate(number) {
     let datePart = '';
@@ -91,7 +95,11 @@ function testDanishDate(number) {
 
 function testFinnishDate(number) {
     if (number.length !== 11) return false;
-    return isValidDate(number.slice(0, 6), 'DDMMYY');
+    // The marker is already checked by the HETU format validator.
+    const marker = number[6];
+    const century = marker === '+' ? 1800 : /[A-F]/.test(marker) ? 2000 : 1900;
+    const year = century + Number(number.slice(4, 6));
+    return isCalendarDate(year, Number(number.slice(2, 4)), Number(number.slice(0, 2)));
 }
 
 
@@ -124,6 +132,7 @@ function testLuhn(number) {
 module.exports = {
     testSwedishDate,
     testNorwegianDate,
+    isCalendarDate,
     testDanishDate,
     testFinnishDate,
     testLuhn,

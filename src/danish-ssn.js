@@ -6,8 +6,6 @@ function dkPersonalNumber(number) {
         number.length === 10 &&
         // Validate the date of birth
         testDanishDate(number)
-        // Validate the check digit (Luhn algorithm)
-        //teshLuhn(number)
     )
 }
 

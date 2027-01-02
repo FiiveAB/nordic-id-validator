@@ -54,12 +54,50 @@ validator.isValidFI('010594Y9021');  // Finland
 | `isValid(input, countryCode)`   | `boolean` | Validates against the given country code.     |
 | `isValidSE(input)`              | `boolean` | Validates a Swedish personnummer.             |
 | `isValidNO(input)`              | `boolean` | Validates a Norwegian fødselsnummer.          |
+| `checkNO(input, options?)`      | `NorwegianResult` | Strict check with an explicit profile and failure reason. |
 | `isValidDK(input)`              | `boolean` | Validates a Danish CPR-nummer.                |
 | `isValidFI(input)`              | `boolean` | Validates a Finnish HETU.                     |
 
 **Supported country codes:** `SE`, `NO`, `DK`, `FI`.
 
-**Input types:** `string` (recommended) or `number`. Number input is supported for convenience but will silently drop leading zeros — prefer strings.
+The boolean methods accept strings or numbers and trim surrounding whitespace. Prefer strings to preserve leading zeroes. The strict `checkNO` method requires a string.
+
+### Prepare for Norway's 2032 transition
+
+`isValidNO` and `isValid(input, 'NO')` keep today's rules for ordinary fødselsnummer.
+Use `checkNO` to test a migration without changing the clock or enabling test data in production.
+It requires exactly 11 ASCII digits, including leading zeroes. It returns a result without echoing the input.
+
+```js
+// Public example from Skatteetaten.
+validator.checkNO('30108299939');
+// { valid: false, reason: 'firstCheckDigit' }
+validator.checkNO('30108299939', { profile: 'transition' });
+// { valid: true }
+
+// Explicit test mode for a synthetic D-number
+validator.checkNO('41819077906', {
+    profile: 'transition', kind: 'dnr', synthetic: true
+}); // { valid: true }
+```
+
+- `profile` defaults to `'legacy'`. `'transition'` accepts current and new series. It allows first remainders 0–3 and still requires the second remainder to be zero. Select the profile by system capability. The encoded year cannot indicate which rules applied at issuance.
+- `kind` defaults to `'fnr'`. Use `'dnr'` for a D-number with 40 added to the day.
+- `synthetic` defaults to `false`. Setting it to `true` requires a test month with 80 added. Both checksums use the digits as supplied.
+- A failed result has one `reason` in check order — `format`, `date`, `firstCheckDigit` or `secondCheckDigit`. Invalid option values or non-string inputs throw a `TypeError`.
+
+The [official rules](https://skatteetaten.github.io/folkeregisteret-api-dokumentasjon/nytt-fodselsnummer-fra-2032/) cover structure only. A passing result cannot establish identity, registration, gender or an actual date of birth.
+To test both profiles offline, install [norwegian-id-fixtures](https://www.npmjs.com/package/norwegian-id-fixtures) as a development dependency.
+
+```js
+const { runCases } = require('norwegian-id-fixtures');
+for (const profile of ['legacy', 'transition']) {
+    const report = runCases(profile, (value, context) =>
+        validator.checkNO(value, { ...context, profile }).valid
+    );
+    if (!report.ok) throw new Error(JSON.stringify(report));
+}
+```
 
 ### Accepted formats
 
@@ -73,10 +111,10 @@ validator.isValidFI('010594Y9021');  // Finland
 
 ### Validation rules per country
 
-- **Sweden** — length, date of birth, and Luhn check digit.
-- **Norway** — length, date of birth, and both mod-11 check digits.
+- **Sweden** — length, date, [birth number 001–999](https://www.skatteverket.se/privat/folkbokforing/attvarafolkbokford/folkbokforingenshistoria.4.18e1b10334ebe8bc80003006.html) and Luhn check digit.
+- **Norway** — length, encoded calendar date and both mod-11 check digits.
 - **Denmark** — length and date of birth. The mod-11 checksum was phased out in 2007 and is **not** validated.
-- **Finland** — HETU format, date of birth, and check character (modulo 31).
+- **Finland** — HETU format, calendar date using the [century marker](https://valtioneuvosto.fi/-/10623/henkilotunnusten-riittavyys-varmistetaan-uusilla-valimerkeilla) and check character (modulo 31).
 
 ## Error handling
 
@@ -91,7 +129,7 @@ try {
 }
 ```
 
-All methods throw a `TypeError` if the input is neither a string nor a number:
+The boolean methods throw a `TypeError` if the input is neither a string nor a number:
 
 ```js
 validator.isValidSE({}); // throws TypeError
