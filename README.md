@@ -6,7 +6,7 @@
 
 Lightweight, zero-dependency validator for Nordic personal identification numbers (SSN / personnummer / fødselsnummer / CPR / HETU).
 
-Supports **Sweden**, **Norway**, **Denmark**, and **Finland** with format, date, and checksum validation.
+Supports **Sweden**, **Norway**, **Denmark**, and **Finland** with format and date validation, plus checksum checks where applicable. Version 2.1 adds [Norway's 2032 transition](#prepare-for-norways-2032-transition) without changing the default Norwegian profile.
 
 ## Installation
 
@@ -135,7 +135,7 @@ The boolean methods throw a `TypeError` if the input is neither a string nor a n
 validator.isValidSE({}); // throws TypeError
 ```
 
-Otherwise, validation returns `false` for malformed input — no exceptions for ordinary invalid numbers.
+For malformed strings, the boolean methods return `false`. `checkNO` returns `{ valid: false, reason }`.
 
 ## Contributing
 
